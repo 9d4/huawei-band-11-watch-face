@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import design
 
-SAMPLE = {"hour": 10, "minute": 9, "day": 24, "battery": 82, "temp": 18, "weekday": "THU", "icon": 0}
+SAMPLE = {"hour": 10, "minute": 9, "day": 3, "battery": 82, "temp": 18, "weekday": "THU", "icon": 0, "month": 12}
 
 
 def _digits(pics, indices, value, places):
@@ -39,6 +39,10 @@ def render(layers, pics, values=None, background=None):
             if item[5] == "day":
                 _, indices, x, y, places, _ = item
                 for pic, dx in _digits(pics, indices, values["day"], 2):
+                    img.alpha_composite(pic, (x + dx, y))
+            elif item[5] == "month":
+                _, indices, x, y, places, _ = item
+                for pic, dx in _digits(pics, indices, values["month"], 2):
                     img.alpha_composite(pic, (x + dx, y))
             elif item[5] == "battery":
                 _, indices, x, y, places, _ = item
