@@ -11,10 +11,12 @@ ap.add_argument("--month-code", type=int, default=None, help="valueType of the l
 ap.add_argument("--name", default="neon")
 ap.add_argument("--weekday-code", type=int, default=None, help="enum value code of the weekday (Mon=1..Sun=7 or Sun=0..Sat=6)")
 ap.add_argument("--no-aod", action="store_true")
+ap.add_argument("--label", default=None, help="text above the dial (default ヂィマンダ); --label '' for none")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 design.CY = neon.CY  # preview rotates hands around design.CX/CY
-layout, pics, layers, layers_aod = neon.build(aod=not a.no_aod, month_code=a.month_code, weekday_code=a.weekday_code)
+label = neon.NAME if a.label is None else a.label
+layout, pics, layers, layers_aod = neon.build(aod=not a.no_aod, month_code=a.month_code, weekday_code=a.weekday_code, name=label)
 face = preview.render(layers, pics)
 face.save(f"{a.out}/neon-preview.png")
 if layers_aod:

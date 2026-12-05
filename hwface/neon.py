@@ -13,6 +13,8 @@ WHITE = (225, 250, 255, 255)
 import os
 ZEN = os.path.join(os.path.dirname(__file__), "fonts", "ZenMaruGothic-Bold.ttf")
 SERIF = ZEN
+NAME = "ヂィマンダ"          # shown above the dial, same font as the date row
+NAME_Y = 28                 # top of the name picture; dial ring starts at CY - R = 83
 
 # value codes confirmed in design.py
 V_DAY = 17
@@ -94,7 +96,19 @@ def cell(ch, size, colour=NEON):
     return _glow(img, 2).resize((w, h), Image.LANCZOS) if False else img.resize((w, h), Image.LANCZOS)
 
 
-def build(*, aod=True, month_code=None, month_font=146, weekday_code=None):
+def label(text, size=26, colour=NEON, aod=False):
+    """One line of text, centred in its own picture, drawn 4x with the same glow as the dial."""
+    f = ImageFont.truetype(ZEN, size * 4)
+    box = ImageDraw.Draw(Image.new("RGBA", (1, 1))).textbbox((0, 0), text, font=f)
+    w, h = box[2] - box[0], box[3] - box[1]
+    pad = 12 * 4
+    L = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    ImageDraw.Draw(L).text((pad - box[0], pad - box[1]), text, font=f, fill=colour)
+    img = L if aod else _glow(L, 4)
+    return img.resize((img.width // 4, img.height // 4), Image.LANCZOS)
+
+
+def build(*, aod=True, month_code=None, month_font=146, weekday_code=None, name=NAME, name_y=28):
     pics = base.Pictures()
     layers, layers_aod = [], []
 
@@ -112,6 +126,19 @@ def build(*, aod=True, month_code=None, month_font=146, weekday_code=None):
     if aod:
         bg_layers.append({"kind": "image", "image": bg_aod, "x": 0, "y": 0, "ambient": 1})
         layers_aod.append(("image", bg_aod, 0, 0))
+
+    # name above the dial: normal = glow, AOD = dim, same Zen Maru Bold as the date row
+    if name:
+        img = label(name)
+        i = pics.add(img)
+        nx, ny = (W - img.width) // 2, name_y
+        bg_layers.append({"kind": "image", "image": i, "x": nx, "y": ny, "ambient": 0 if aod else None})
+        seen(("image", i, nx, ny))
+        if aod:
+            img2 = label(name, colour=NEON_D, aod=True)
+            j = pics.add(img2)
+            bg_layers.append({"kind": "image", "image": j, "x": (W - img2.width) // 2, "y": name_y, "ambient": 1})
+            layers_aod.append(("image", j, (W - img2.width) // 2, name_y))
 
     # hands: normal = filled glow, AOD = dim outline (separate layers, ambient 0 / 1)
     time_layers = []
